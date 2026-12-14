@@ -1,6 +1,6 @@
 # Quizzes
 
-Kids' quizzes made with QuizForge, published free with GitHub Pages. No sign-in is needed to play.
+Quizzes Library for quizzes created through QuizForge, published free with GitHub Pages. No sign-in is needed to play.
 
 Home page: https://pallavijain911-netizen.github.io/quizzes/
 
