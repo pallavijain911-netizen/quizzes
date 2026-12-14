@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuizForge quiz</title>
+<meta name="claude:search" content="A game-style quiz for ages 10 to 15, made with QuizForge. Players answer one question per screen with big tap buttons, earn points and streak bonuses, and finish with a rank from Rookie to Legend, a review of missed questions and a printable certificate. It has a reacting mascot, background music and read-aloud, and works offline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1430;--bg2:#17214a;--card:#1d2a5c;--ink:#f4f6ff;--soft:#b9c3ef;--acc:#ff6b5a;--sup:#7dd3fc;--ok:#3ddc84;--bad:#ff5470;--gold:#ffd166}
+body[data-theme=neon]{--bg:#120f1c;--bg2:#1d1830;--card:#2a2245;--acc:#ff3d81;--sup:#22e3ff;--soft:#c9c0e6}
+body[data-theme=sport]{--bg:#0f2a1d;--bg2:#163b29;--card:#1f4d36;--acc:#ffb703;--sup:#ffffff;--soft:#c4e3cf}
+body[data-theme=ocean]{--bg:#062e3f;--bg2:#0b4157;--card:#11536d;--acc:#ffd166;--sup:#4ee1d0;--soft:#b8dfe8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 80% 0%,var(--bg2),var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,system-ui,sans-serif;line-height:1.08;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:48px;padding:10px 18px;background:var(--card);font-weight:800}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sup);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left));min-height:100%;display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar .sp{flex:1}
+.pill{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.pill b{color:var(--gold)}
+.tog{min-height:44px;padding:6px 12px;border-radius:999px;font-size:15px;background:transparent;border:2px solid var(--card)}
+.tog[aria-pressed=false]{opacity:.6}
+.tog[aria-pressed=true]{background:var(--card);border-color:var(--sup)}
+.go{background:var(--acc);color:#1a1020;font-size:20px;min-height:60px;padding:14px 30px;border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.ghost{background:transparent;border:2px solid var(--soft);color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;flex:1}
+.hero h1{font-size:clamp(34px,6vw,56px)}
+.hero p{color:var(--soft);margin:12px 0 22px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.mascot{width:100%;max-width:300px;justify-self:center}
+.mascot svg{width:100%;height:auto;display:block;overflow:visible}
+.prog{height:12px;background:var(--card);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sup);border-radius:99px;transition:width .3s}
+.timer{height:8px;background:var(--card);border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--gold)}
+.qbox{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:14px;align-items:start}
+.qcard{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,28px)}
+.qimg{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:16px;background:var(--bg2);margin:0 0 14px}
+.zoom{position:relative;overflow:hidden;border-radius:16px;margin:0 0 14px;background:var(--bg2);aspect-ratio:5/3;max-height:300px}
+.zoom img{width:100%;height:100%;object-fit:contain;display:block;transform-origin:var(--zx,50%) var(--zy,50%)}
+.zoom b{position:absolute;right:10px;top:10px;background:var(--bg);color:var(--gold);border-radius:99px;padding:2px 12px;font-size:15px}
+.emoji{font-size:clamp(48px,11vw,84px);line-height:1.2;text-align:center;letter-spacing:.08em;margin:6px 0 10px;word-break:break-word}
+.clues{display:grid;gap:10px;margin-bottom:12px}
+.clue{background:var(--bg2);border-radius:16px;padding:12px 16px;font-size:19px;display:flex;gap:12px;align-items:baseline}
+.clue b{flex:none;color:var(--gold);font-family:Fredoka,sans-serif}
+.clue.off{opacity:.45;font-style:italic}
+.hl{display:grid;gap:12px}
+.hlc{background:var(--bg2);border-radius:18px;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font-size:20px;font-weight:800;border:3px solid transparent}
+.hlc .v{font-family:Fredoka,sans-serif;color:var(--gold);font-size:24px}
+.hlc.ok{border-color:var(--ok)}.hlc.bad{border-color:var(--bad)}
+.hlb{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hlb button{min-height:64px;font-size:20px}
+.psg{background:var(--bg2);border-radius:18px;padding:16px;font-size:21px;line-height:2.1}
+.tok{display:inline;min-height:0;padding:4px 6px;margin:0 1px;border-radius:8px;background:transparent;font-weight:700;border:2px solid transparent}
+.tok:hover{border-color:var(--soft)}
+.tok.bad{background:color-mix(in srgb,var(--bad) 35%,transparent)}.tok.ok{background:color-mix(in srgb,var(--ok) 40%,transparent)}
+.qtype{color:var(--sup);font-weight:800;font-size:14px;margin-bottom:6px}
+.qcard h2{font-size:clamp(22px,3.6vw,32px)}
+.say{margin-top:12px;min-height:40px;font-size:14px;padding:6px 14px;background:transparent;border:2px solid var(--soft);border-radius:999px}
+.side{position:sticky;top:12px;text-align:center}
+.bubble{background:var(--ink);color:#141414;border-radius:14px;padding:6px 8px;font-weight:800;font-size:14px;margin-bottom:6px;min-height:34px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.opt{min-height:68px;text-align:left;font-size:19px;background:var(--bg2);border:3px solid transparent;display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 16px}
+.opt .k{flex:none;width:34px;height:34px;border-radius:10px;background:var(--card);display:grid;place-items:center;font-family:Fredoka,sans-serif}
+.opt.sel{border-color:var(--sup)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 22%,var(--bg2))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--bg2))}
+.opt:disabled{cursor:default}
+.fill{display:flex;gap:10px;flex-wrap:wrap}
+.fill input{flex:1 1 220px;min-height:60px;font-size:22px;border-radius:16px;border:3px solid var(--card);background:var(--bg2);padding:8px 16px}
+.ord{display:grid;gap:10px}
+.orow{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:16px;padding:8px 10px 8px 16px;font-size:19px;border:3px solid transparent}
+.orow span{flex:1}
+.orow button{min-height:44px;min-width:48px;padding:4px;font-size:20px}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.match .col{display:grid;gap:10px;align-content:start}
+.mb{min-height:60px;text-align:left;background:var(--bg2);border:3px solid transparent;font-size:17px;border-radius:16px}
+.mb.sel{border-color:var(--ink)}
+.feedback{border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.feedback.ok{background:color-mix(in srgb,var(--ok) 25%,var(--bg))}
+.feedback.bad{background:color-mix(in srgb,var(--bad) 22%,var(--bg))}
+.feedback .t{flex:1 1 260px}
+.feedback h3{font-size:24px}
+.feedback p{margin:4px 0 0}
+.check{align-self:flex-start}
+.end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.score{font-size:clamp(56px,12vw,104px);color:var(--gold)}
+.rank{font-size:clamp(28px,5vw,40px);color:var(--acc)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.rv{display:grid;gap:12px}
+.rv .qcard{padding:16px 18px}
+.rv h3{font-size:20px;margin-bottom:6px}
+.rv .a{color:var(--ok);font-weight:800}
+.rv .y{color:var(--bad);font-weight:800}
+.toast{position:fixed;left:50%;top:18%;transform:translate(-50%,0) scale(.6);opacity:0;pointer-events:none;font-family:Fredoka,sans-serif;font-size:clamp(30px,7vw,56px);color:var(--gold);text-shadow:0 4px 0 rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .35s;text-align:center;z-index:20;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15}
+.cert{display:grid;gap:12px}
+.cert img{width:100%;border-radius:12px}
+.cert .fill input{font-size:18px;min-height:52px}
+.foot{color:var(--soft);font-size:13px;text-align:center;margin-top:auto}
+#pip{transform-origin:150px 260px}
+.m-happy #pip{animation:hop .6s}
+.m-wow #pip{animation:hop .5s 2}
+.m-sad #pip{animation:sag .7s}
+.m-idle #pip{animation:bob 3s ease-in-out infinite}
+@keyframes hop{30%{transform:translateY(-28px) scale(1.04,.96)}60%{transform:translateY(0) scale(.96,1.04)}}
+@keyframes sag{40%{transform:translateY(8px) scale(1.05,.92)}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.face{display:none}
+.m-idle .f-idle,.m-happy .f-happy,.m-wow .f-wow,.m-sad .f-sad,.m-think .f-think{display:inline}
+@media(max-width:640px){.hero,.end{grid-template-columns:1fr}.mascot{max-width:190px}.qbox{grid-template-columns:1fr}.side{position:static;display:flex;align-items:center;gap:10px;order:-1}.side .mascot{max-width:70px;margin:0}.bubble{margin:0}}
+@media(max-width:420px){.match{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;color:#000}.wrap>*:not(.cert){display:none}.cert .btns,.cert .fill{display:none}}
+</style>
+</head>
+<body data-theme="space">
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+<main class="wrap" id="app"><p>Loading quiz…</p></main>
+<template id="mascotTpl">
+<svg viewBox="0 0 300 300" aria-hidden="true">
+<ellipse cx="150" cy="282" rx="80" ry="12" fill="rgba(0,0,0,.35)"/>
+<g id="pip">
+<line x1="150" y1="58" x2="150" y2="22" stroke="var(--soft)" stroke-width="6" stroke-linecap="round"/>
+<circle cx="150" cy="18" r="12" fill="var(--gold)"/>
+<path d="M60 160 C60 80 240 80 240 160 L240 210 C240 258 60 258 60 210 Z" fill="var(--acc)"/>
+<path d="M60 160 C60 80 240 80 240 160 L240 175 C200 140 100 140 60 175 Z" fill="#fff" opacity=".18"/>
+<path d="M75 225 C110 250 190 250 225 225 C220 250 80 250 75 225 Z" fill="#000" opacity=".18"/>
+<rect x="92" y="128" width="116" height="74" rx="34" fill="#141a33"/>
+<ellipse cx="44" cy="190" rx="18" ry="26" fill="var(--acc)"/>
+<ellipse cx="256" cy="190" rx="18" ry="26" fill="var(--acc)"/>
+<g class="face f-idle"><circle cx="128" cy="160" r="10" fill="var(--sup)"/><circle cx="172" cy="160" r="10" fill="var(--sup)"/><path d="M134 184 Q150 192 166 184" stroke="var(--sup)" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g class="face f-happy"><path d="M116 164 Q128 148 140 164" stroke="var(--sup)" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M160 164 Q172 148 184 164" stroke="var(--sup)" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M128 178 Q150 200 172 178 Z" fill="var(--sup)"/></g>
+<g class="face f-wow"><path d="M128 146 l4 10 10 1 -8 7 3 10 -9 -6 -9 6 3 -10 -8 -7 10 -1z" fill="var(--gold)"/><path d="M172 146 l4 10 10 1 -8 7 3 10 -9 -6 -9 6 3 -10 -8 -7 10 -1z" fill="var(--gold)"/><ellipse cx="150" cy="188" rx="12" ry="9" fill="var(--sup)"/></g>
+<g class="face f-sad"><circle cx="128" cy="162" r="8" fill="var(--sup)"/><circle cx="172" cy="162" r="8" fill="var(--sup)"/><path d="M134 192 Q150 180 166 192" stroke="var(--sup)" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g class="face f-think"><circle cx="134" cy="156" r="9" fill="var(--sup)"/><circle cx="178" cy="156" r="9" fill="var(--sup)"/><path d="M136 188 L164 184" stroke="var(--sup)" stroke-width="5" stroke-linecap="round"/></g>
+</g>
+</svg>
+</template>
+<script id="quizdata" type="application/json">{"schema": "quizforge.quiz/v1", "id": "demo-solar-system-2", "title": "Solar System Challenge", "topic": "The Solar System", "ageBand": "10-12", "theme": "space", "timer": {"on": true, "seconds": 30}, "createdAt": "2026-12-13", "questions": [{"id": "q1", "type": "mcq", "stem": "If you had a bathtub big enough, which planet would float in it?", "options": ["Jupiter", "Saturn", "Neptune", "Uranus"], "answer": "Saturn", "explanation": "Saturn is the only planet less dense than water, so in a giant enough bathtub it would float.", "image": {"src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 240%22%3E%3Crect width=%22400%22 height=%22240%22 rx=%2218%22 fill=%22%230b1238%22/%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%221.5%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2280%22 cy=%22190%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22150%22 cy=%2240%22 r=%221.2%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22370%22 cy=%2230%22 r=%221.6%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22340%22 cy=%22200%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22250%22 cy=%2222%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2220%22 cy=%22120%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E %3Cpath d=%22M60 130 H340 V160 Q340 210 290 210 H110 Q60 210 60 160Z%22 fill=%22%23e8eefc%22/%3E%3Crect x=%2250%22 y=%22122%22 width=%22300%22 height=%2214%22 rx=%227%22 fill=%22%23fff%22/%3E %3Cpath d=%22M66 140 H334 V160 Q334 202 290 202 H110 Q66 202 66 160Z%22 fill=%22%235ec8f2%22/%3E%3Cpath d=%22M66 140 Q100 132 134 140 T200 140 T266 140 T334 140%22 fill=%22%238fdcff%22/%3E %3Ccircle cx=%22200%22 cy=%22118%22 r=%2236%22 fill=%22%23f4b860%22/%3E%3Cpath d=%22M168 108 Q200 100 232 108%22 stroke=%22%23c98a3a%22 stroke-width=%226%22 fill=%22none%22/%3E%3Cpath d=%22M166 126 Q200 134 234 126%22 stroke=%22%23c98a3a%22 stroke-width=%225%22 fill=%22none%22/%3E %3Ctext x=%22200%22 y=%22130%22 font-family=%22sans-serif%22 font-size=%2240%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22%230b1238%22%3E%3F%3C/text%3E %3Crect x=%22110%22 y=%22210%22 width=%2216%22 height=%2218%22 rx=%224%22 fill=%22%23cfd8ee%22/%3E%3Crect x=%22274%22 y=%22210%22 width=%2216%22 height=%2218%22 rx=%224%22 fill=%22%23cfd8ee%22/%3E%3C/svg%3E", "alt": "A mystery planet sitting in a giant bathtub of water", "kind": "drawn"}, "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q2", "type": "true_false", "stem": "A day on Venus is longer than a year on Venus.", "options": ["True", "False"], "answer": "True", "explanation": "Venus turns once every 243 Earth days, but goes round the Sun in about 225 Earth days.", "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q3", "type": "multi_select", "stem": "Which of these planets have MORE moons than Earth? Pick all that apply.", "options": ["Mars", "Venus", "Mercury", "Jupiter"], "answer": ["Mars", "Jupiter"], "explanation": "Earth has 1 moon. Mars has 2 tiny ones, Jupiter has dozens, and Venus and Mercury have none.", "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q4", "type": "fill_blank", "stem": "The planet that spins almost on its side, tilted about 98°, is ___.", "options": [], "answer": "Uranus", "accept": ["planet uranus"], "explanation": "Uranus was probably knocked over by a huge collision long ago, so it rolls round the Sun on its side.", "image": {"src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 240%22%3E%3Crect width=%22400%22 height=%22240%22 rx=%2218%22 fill=%22%230b1238%22/%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%221.5%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2280%22 cy=%22190%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22150%22 cy=%2240%22 r=%221.2%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22370%22 cy=%2230%22 r=%221.6%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22340%22 cy=%22200%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22250%22 cy=%2222%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2220%22 cy=%22120%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E %3Ccircle cx=%22200%22 cy=%22120%22 r=%2262%22 fill=%22%237fe0e6%22/%3E%3Cpath d=%22M138 120 A62 62 0 0 0 262 120 A62 30 0 0 1 138 120%22 fill=%22%2359c2cc%22/%3E %3Cellipse cx=%22200%22 cy=%22120%22 rx=%2218%22 ry=%2292%22 fill=%22none%22 stroke=%22%23d9f7ff%22 stroke-width=%225%22 opacity=%22.8%22 transform=%22rotate(8 200 120)%22/%3E %3Cline x1=%2280%22 y1=%22112%22 x2=%22320%22 y2=%22128%22 stroke=%22%23ffd166%22 stroke-width=%224%22 stroke-dasharray=%2210 8%22/%3E %3Cpath d=%22M330 118 l14 10 -16 6z%22 fill=%22%23ffd166%22/%3E%3Ctext x=%22320%22 y=%22158%22 font-family=%22sans-serif%22 font-size=%2220%22 font-weight=%22700%22 fill=%22%23ffd166%22%3E98%C2%B0%3C/text%3E%3C/svg%3E", "alt": "A pale blue planet tipped right over on its side with its axis marked at 98 degrees", "kind": "drawn"}, "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q5", "type": "ordering", "stem": "Put these in order from HOTTEST average surface to COLDEST.", "options": ["Mercury", "Mars", "Earth", "Venus"], "answer": ["Venus", "Mercury", "Earth", "Mars"], "explanation": "Venus is hotter than Mercury even though it is further from the Sun, because its thick carbon dioxide air traps heat.", "image": {"src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 240%22%3E%3Crect width=%22400%22 height=%22240%22 rx=%2218%22 fill=%22%230b1238%22/%3E %3Crect x=%2260%22 y=%2240%22 width=%2226%22 height=%22150%22 rx=%2213%22 fill=%22%231d2a5c%22/%3E%3Crect x=%2266%22 y=%2244%22 width=%2214%22 height=%22140%22 rx=%227%22 fill=%22%23ff5a3c%22/%3E%3Ccircle cx=%2273%22 cy=%22196%22 r=%2218%22 fill=%22%23ff5a3c%22/%3E%3Ccircle cx=%2273%22 cy=%22226%22 r=%220%22/%3E%3Crect x=%22150%22 y=%2240%22 width=%2226%22 height=%22150%22 rx=%2213%22 fill=%22%231d2a5c%22/%3E%3Crect x=%22156%22 y=%2284%22 width=%2214%22 height=%22100%22 rx=%227%22 fill=%22%23ff9f43%22/%3E%3Ccircle cx=%22163%22 cy=%22196%22 r=%2218%22 fill=%22%23ff9f43%22/%3E%3Ccircle cx=%22163%22 cy=%22226%22 r=%220%22/%3E%3Crect x=%22240%22 y=%2240%22 width=%2226%22 height=%22150%22 rx=%2213%22 fill=%22%231d2a5c%22/%3E%3Crect x=%22246%22 y=%22124%22 width=%2214%22 height=%2260%22 rx=%227%22 fill=%22%23ffd166%22/%3E%3Ccircle cx=%22253%22 cy=%22196%22 r=%2218%22 fill=%22%23ffd166%22/%3E%3Ccircle cx=%22253%22 cy=%22226%22 r=%220%22/%3E%3Crect x=%22330%22 y=%2240%22 width=%2226%22 height=%22150%22 rx=%2213%22 fill=%22%231d2a5c%22/%3E%3Crect x=%22336%22 y=%22159%22 width=%2214%22 height=%2225%22 rx=%227%22 fill=%22%237dd3fc%22/%3E%3Ccircle cx=%22343%22 cy=%22196%22 r=%2218%22 fill=%22%237dd3fc%22/%3E%3Ccircle cx=%22343%22 cy=%22226%22 r=%220%22/%3E %3Ctext x=%22200%22 y=%2228%22 font-family=%22sans-serif%22 font-size=%2218%22 font-weight=%22700%22 fill=%22%23fff%22 text-anchor=%22middle%22%3EHot ... or not%3F%3C/text%3E%3C/svg%3E", "alt": "Four thermometers showing very different temperatures", "kind": "drawn"}, "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q6", "type": "matching", "stem": "Match each planet to its surprising fact.", "options": [], "answer": [{"left": "Venus", "right": "Spins the opposite way to most planets"}, {"left": "Mars", "right": "Has the tallest volcano in the solar system"}, {"left": "Neptune", "right": "Has the fastest winds, over 2,000 km/h"}, {"left": "Mercury", "right": "Has almost no atmosphere at all"}], "pairs": [{"left": "Venus", "right": "Spins the opposite way to most planets"}, {"left": "Mars", "right": "Has the tallest volcano in the solar system"}, {"left": "Neptune", "right": "Has the fastest winds, over 2,000 km/h"}, {"left": "Mercury", "right": "Has almost no atmosphere at all"}], "explanation": "Olympus Mons on Mars is about 22 km high, and Neptune's winds are the fastest measured on any planet.", "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q7", "type": "odd_one_out", "stem": "Which moon is the odd one out?", "options": ["Io", "Europa", "Ganymede", "Titan"], "answer": "Titan", "explanation": "Titan orbits Saturn. Io, Europa and Ganymede all orbit Jupiter.", "image": {"src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 240%22%3E%3Crect width=%22400%22 height=%22240%22 rx=%2218%22 fill=%22%230b1238%22/%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%221.5%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2280%22 cy=%22190%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22150%22 cy=%2240%22 r=%221.2%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22370%22 cy=%2230%22 r=%221.6%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22340%22 cy=%22200%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22250%22 cy=%2222%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2220%22 cy=%22120%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E %3Ccircle cx=%2270%22 cy=%22120%22 r=%2238%22 fill=%22%23d9a35b%22/%3E%3Ccircle cx=%2258%22 cy=%22108%22 r=%228%22 fill=%22%23b9853f%22/%3E %3Ccircle cx=%22160%22 cy=%22120%22 r=%2238%22 fill=%22%239aa4b8%22/%3E%3Ccircle cx=%22148%22 cy=%22132%22 r=%229%22 fill=%22%237e889c%22/%3E%3Ccircle cx=%22172%22 cy=%22104%22 r=%226%22 fill=%22%237e889c%22/%3E %3Ccircle cx=%22250%22 cy=%22120%22 r=%2234%22 fill=%22%23e9dcc6%22/%3E%3Cpath d=%22M222 108 L278 132 M226 130 L272 104%22 stroke=%22%23b5875d%22 stroke-width=%223%22/%3E %3Ccircle cx=%22340%22 cy=%22120%22 r=%2232%22 fill=%22%23f2d33b%22/%3E%3Ccircle cx=%22330%22 cy=%22110%22 r=%227%22 fill=%22%23d47a1f%22/%3E%3Ccircle cx=%22350%22 cy=%22132%22 r=%226%22 fill=%22%23c2421b%22/%3E%3C/svg%3E", "alt": "Four different moons side by side", "kind": "drawn"}, "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q8", "type": "mcq", "stem": "Roughly how old is the sunlight hitting your face right now?", "options": ["About 8 seconds", "About 8 minutes", "About 8 hours", "About 8 days"], "answer": "About 8 minutes", "explanation": "Light from the Sun takes about 8 minutes 20 seconds to travel the 150 million km to Earth.", "image": {"src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 240%22%3E%3Crect width=%22400%22 height=%22240%22 rx=%2218%22 fill=%22%230b1238%22/%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%221.5%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2280%22 cy=%22190%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22150%22 cy=%2240%22 r=%221.2%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22370%22 cy=%2230%22 r=%221.6%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22340%22 cy=%22200%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22250%22 cy=%2222%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2220%22 cy=%22120%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E %3Ccircle cx=%2240%22 cy=%22120%22 r=%2290%22 fill=%22%23ffb703%22/%3E%3Ccircle cx=%2240%22 cy=%22120%22 r=%2270%22 fill=%22%23ffd166%22/%3E %3Ccircle cx=%22340%22 cy=%22120%22 r=%2226%22 fill=%22%233a86ff%22/%3E%3Cpath d=%22M326 108 q10 -8 18 4 q-6 10 -14 6z M338 128 q10 -2 12 8 q-10 4 -14 -2z%22 fill=%22%233ddc84%22/%3E %3Cline x1=%22140%22 y1=%22120%22 x2=%22300%22 y2=%22120%22 stroke=%22%23fff%22 stroke-width=%224%22 stroke-dasharray=%2212 10%22/%3E%3Cpath d=%22M302 112 l14 8 -14 8z%22 fill=%22%23fff%22/%3E %3Ccircle cx=%22220%22 cy=%2270%22 r=%2226%22 fill=%22%23fff%22/%3E%3Ccircle cx=%22220%22 cy=%2270%22 r=%2222%22 fill=%22%231d2a5c%22/%3E%3Cline x1=%22220%22 y1=%2270%22 x2=%22220%22 y2=%2254%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3Cline x1=%22220%22 y1=%2270%22 x2=%22232%22 y2=%2276%22 stroke=%22%23ffd166%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E", "alt": "Sunlight travelling from the Sun to Earth with a clock above it", "kind": "drawn"}, "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q9", "type": "zoom_reveal", "stem": "Zoom reveal: what is this? Answer early for bonus points!", "options": ["Saturn", "Jupiter", "Uranus", "Neptune"], "answer": "Saturn", "explanation": "Saturn's rings are made of billions of chunks of ice and rock, some as small as dust and some as big as houses.", "image": {"src": "data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 240%22%3E%3Crect width=%22400%22 height=%22240%22 rx=%2218%22 fill=%22%230b1238%22/%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%221.5%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2280%22 cy=%22190%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22150%22 cy=%2240%22 r=%221.2%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22370%22 cy=%2230%22 r=%221.6%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22340%22 cy=%22200%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%22250%22 cy=%2222%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E%3Ccircle cx=%2220%22 cy=%22120%22 r=%221%22 fill=%22%23fff%22 opacity=%22.7%22/%3E %3Cellipse cx=%22200%22 cy=%22124%22 rx=%22150%22 ry=%2234%22 fill=%22none%22 stroke=%22%23d9c79a%22 stroke-width=%2214%22 transform=%22rotate(-12 200 124)%22/%3E %3Ccircle cx=%22200%22 cy=%22120%22 r=%2270%22 fill=%22%23e9c27a%22/%3E%3Cpath d=%22M134 100 Q200 88 266 100%22 stroke=%22%23d09a4e%22 stroke-width=%2210%22 fill=%22none%22/%3E%3Cpath d=%22M130 124 Q200 112 270 124%22 stroke=%22%23f3dca6%22 stroke-width=%229%22 fill=%22none%22/%3E%3Cpath d=%22M136 146 Q200 136 264 146%22 stroke=%22%23c78b44%22 stroke-width=%228%22 fill=%22none%22/%3E %3Cpath d=%22M130 120 A70 70 0 0 0 270 120 A70 26 0 0 1 130 120%22 fill=%22%23000%22 opacity=%22.12%22/%3E %3Cpath d=%22M58 150 A150 34 0 0 0 342 98%22 fill=%22none%22 stroke=%22%23efe0b8%22 stroke-width=%2214%22 transform=%22rotate(-12 200 124)%22/%3E%3C/svg%3E", "alt": "A ringed planet", "kind": "drawn"}, "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q10", "type": "clue_ladder", "stem": "Who or what am I?", "options": [], "answer": "Voyager 1", "clues": ["In 2012 I became the first human-made object to reach interstellar space.", "I was launched in 1977 and carry a golden record of sounds from Earth.", "My twin is called Voyager 2."], "accept": ["voyager one", "voyager"], "explanation": "Voyager 1 is the most distant human-made object, more than 24 billion km from Earth.", "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q11", "type": "higher_lower", "stem": "How long is one day (one full spin)? Higher or lower?", "options": [], "answer": ["lower", "higher", "higher"], "items": [{"label": "Earth", "value": 24, "unit": "hours"}, {"label": "Jupiter", "value": 10, "unit": "hours"}, {"label": "Mars", "value": 24.6, "unit": "hours"}, {"label": "Venus", "value": 5832, "unit": "hours"}], "explanation": "Jupiter spins fastest of all planets, about 10 hours. Venus is the slowest: about 243 Earth days for one spin.", "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q12", "type": "spot_mistake", "stem": "Spot the mistake!", "options": [], "answer": "Mars", "passage": "In July 1969, Neil Armstrong became the first person to walk on Mars, while Michael Collins stayed in orbit in the command module Columbia.", "correction": "the Moon", "explanation": "Apollo 11 landed on the Moon. No human has been to Mars yet.", "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}, {"id": "q13", "type": "rebus", "stem": "Emoji rebus: which space object is this?", "options": ["The Milky Way", "Andromeda", "The Big Dipper", "Orion's Belt"], "answer": "The Milky Way", "emoji": "🥛🛣️", "explanation": "Milk + way = the Milky Way, our home galaxy, with 100 to 400 billion stars.", "topic": "The Solar System", "difficulty": "10-12", "tags": ["planets"]}]}</script>
+<script>
+{
+const Q = JSON.parse(document.getElementById('quizdata').textContent);
+const app = document.getElementById('app');
+const $ = s => app.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = v => String(v ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+const TYPE = {mcq:'Multiple choice',true_false:'True or false',multi_select:'Pick all that apply',fill_blank:'Fill in the blank',ordering:'Put in order',matching:'Match them up',odd_one_out:'Odd one out',zoom_reveal:'Zoom reveal',clue_ladder:'Clue ladder',higher_lower:'Higher or lower',spot_mistake:'Spot the mistake',rebus:'Emoji rebus'};
+const RANKS = [['Rookie',0],['Explorer',40],['Pro',60],['Champion',80],['Legend',95]];
+const rankOf = p => RANKS.filter(r => p >= r[1]).pop()[0];
+const rankIdx = n => RANKS.findIndex(r => r[0] === n);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.body.dataset.theme = Q.theme || 'space';
+document.title = Q.title || 'Quiz';
+const prefs = Object.assign({music:true, sound:true, voice:false}, store.get('qf-prefs') || {});
+const bestKey = 'qf-best-' + (Q.id || Q.title);
+let S = null;
+
+/* ---------- audio ---------- */
+let ctx = null, musicTimer = null, step = 0;
+const ac = () => { try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch(e){ ctx = null; } return ctx; };
+function tone(f, t, d, type, v){ const c = ac(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = type || 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, c.currentTime + t); g.gain.exponentialRampToValueAtTime(v || .2, c.currentTime + t + .02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + t + d); o.connect(g).connect(c.destination); o.start(c.currentTime + t); o.stop(c.currentTime + t + d + .05); }
+const sfx = {
+  ok(){ if (!prefs.sound) return; tone(660,0,.15); tone(990,.1,.25); },
+  bad(){ if (!prefs.sound) return; tone(220,0,.25,'sine',.18); tone(185,.15,.3,'sine',.15); },
+  streak(){ if (!prefs.sound) return; [523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.2,'square',.07)); },
+  fanfare(){ if (!prefs.sound) return; [523,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i*.13,i==6?.6:.18,'square',.08)); },
+  tick(){ if (!prefs.sound) return; tone(1200,0,.05,'sine',.05); }
+};
+const CH = [[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]];
+function musicOn(){ if (musicTimer || !prefs.music || !ac()) return; step = 0; musicTimer = setInterval(() => { const ch = CH[Math.floor(step / 8) % 4], n = step % 8; tone(ch[[0,1,2,1,0,2,1,2][n]] * 2, 0, .22, 'triangle', .035); if (n % 4 === 0) tone(ch[0] / 2, 0, .45, 'sine', .06); step++; }, 230); }
+function musicOff(){ clearInterval(musicTimer); musicTimer = null; }
+function speak(text){ try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = .95; speechSynthesis.speak(u); } catch(e){} }
+const canSpeak = 'speechSynthesis' in window;
+
+/* ---------- fx ---------- */
+const fx = document.getElementById('fx'), fc = fx.getContext('2d'); let parts = [], raf = 0;
+function confetti(n){ if (reduce) return; fx.width = innerWidth; fx.height = innerHeight; const cs = getComputedStyle(document.body); const cols = ['--acc','--sup','--gold','--ok'].map(v => cs.getPropertyValue(v).trim()); for (let i = 0; i < n; i++) parts.push({x: Math.random()*fx.width, y: -20 - Math.random()*fx.height*.4, vx: (Math.random()-.5)*4, vy: 2+Math.random()*4, r: Math.random()*6.28, s: 6+Math.random()*8, c: cols[i%4]}); if (!raf) raf = requestAnimationFrame(tickFx); }
+function tickFx(){ fc.clearRect(0,0,fx.width,fx.height); parts = parts.filter(p => p.y < fx.height + 20); for (const p of parts){ p.x += p.vx; p.y += p.vy; p.vy += .05; p.r += .1; fc.save(); fc.translate(p.x,p.y); fc.rotate(p.r); fc.fillStyle = p.c; fc.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); fc.restore(); } raf = parts.length ? requestAnimationFrame(tickFx) : 0; }
+let toastT; function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 1300); }
+function mood(m, say){ const el = $('.mascot'); if (!el) return; el.className = 'mascot m-' + m; void el.offsetWidth; const b = $('.bubble'); if (b && say != null) b.textContent = say; }
+const mascot = () => '<div class="mascot m-idle">' + document.getElementById('mascotTpl').innerHTML + '</div>';
+const CHEERS = ['Nice one!','Spot on!','Brilliant!','Nailed it!','Yes!'], OOPS = ['Not quite!','So close!','Next one!','Keep going!'];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---------- toggles ---------- */
+const TL = {music:'Music', sound:'Sound effects', voice:'Read aloud'};
+const tlab = k => TL[k] + (prefs[k] ? ' on' : ' off');
+function toggles(){ return ['music','sound'].concat(canSpeak ? ['voice'] : []).map(k => `<button class="tog" data-tog="${k}" aria-pressed="${prefs[k]}">${tlab(k)}</button>`).join(''); }
+app.addEventListener('click', e => { const t = e.target.closest('[data-tog]'); if (!t) return; const k = t.dataset.tog; prefs[k] = !prefs[k]; store.set('qf-prefs', prefs); t.setAttribute('aria-pressed', prefs[k]); t.textContent = tlab(k); if (k === 'music') prefs.music && S ? musicOn() : musicOff(); if (k === 'voice' && !prefs.voice) try { speechSynthesis.cancel(); } catch(e){} });
+
+/* ---------- screens ---------- */
+function home(){
+  musicOff(); const best = store.get(bestKey);
+  app.innerHTML = `<div class="bar"><span class="sp"></span>${toggles()}</div>
+  <section class="hero"><div><div class="meta"><span class="pill">${Q.questions.length} questions</span><span class="pill">Ages ${esc(Q.ageBand || '10-15')}</span>${Q.timer?.on ? `<span class="pill">${Q.timer.seconds}s timer</span>` : ''}</div>
+  <h1 id="ttl"></h1><p id="tpc"></p>
+  ${best ? `<p class="pill" style="display:inline-block;margin:0 0 18px">Your best: <b>${best.score}</b> pts · ${esc(best.rank)}</p><br>` : ''}
+  <button class="go" id="play">Play</button></div>${mascot()}</section>
+  <p class="foot">Made with QuizForge · works offline · nothing you do here leaves this device</p>`;
+  $('#ttl').textContent = Q.title || 'Quiz'; $('#tpc').textContent = 'Topic: ' + (Q.topic || '');
+  $('#play').onclick = () => start(Q.questions.map((_, i) => i));
+}
+function start(order){
+  S = { order: shuffle(order), i: 0, score: 0, streak: 0, bestStreak: 0, log: [], retry: order.length < Q.questions.length };
+  ac(); musicOn(); ask();
+}
+function ask(){
+  clearInterval(S.tim);
+  const q = Q.questions[S.order[S.i]]; S.q = q; S.done = false; S.sel = [];
+  app.innerHTML = `<div class="bar"><span class="pill">${S.i + 1} / ${S.order.length}</span><span class="pill">Points <b id="pts">${S.score}</b></span><span class="pill" id="stk">${S.streak > 1 ? 'Streak ' + S.streak : 'Streak 0'}</span><span class="sp"></span>${toggles()}</div>
+  <div class="prog"><i style="width:${S.i / S.order.length * 100}%"></i></div>
+  ${Q.timer?.on ? '<div class="timer"><i id="tb" style="width:100%"></i></div>' : ''}
+  <div class="qbox"><div class="qcard">${q.image && /^data:image\//.test(q.image.src || '') ? (q.type === 'zoom_reveal' ? '<div class="zoom"><img id="qi"><b id="zb">x5</b></div>' : '<img class="qimg" id="qi">') : ''}${q.type === 'rebus' ? '<div class="emoji" id="emo"></div>' : ''}<div class="qtype">${TYPE[q.type] || ''}</div><h2 id="stem"></h2>${canSpeak ? '<button class="say" id="say">Read it to me</button>' : ''}</div>
+  <div class="side"><div class="bubble">${S.i === 0 ? 'Let’s go!' : 'You got this'}</div>${mascot()}</div></div>
+  <div id="ans"></div><div id="fb"></div>`;
+  $('#stem').textContent = q.stem; if ($('#qi')){ $('#qi').src = q.image.src; $('#qi').alt = q.type === 'zoom_reveal' ? 'Mystery picture' : (q.image.alt || ''); } if ($('#emo')) $('#emo').textContent = q.emoji || '';
+  S.base = 100; S.bonus = 0; S.partial = 0; clearInterval(S.zt);
+  mood('think');
+  const said = () => q.stem + '. ' + (q.type === 'spot_mistake' ? (q.passage || '') + '. ' : '') + (q.type === 'clue_ladder' ? (q.clues || []).slice(0, S.clue + 1).join('. ') : q.type === 'matching' ? '' : (S.opts || []).join('. '));
+  renderAnswer(q);
+  if ($('#say')) $('#say').onclick = () => speak(said());
+  if (prefs.voice) speak(said());
+  if (Q.timer?.on){ const T = (Q.timer.seconds || 25) * 1000, t0 = Date.now(); S.left = 1; S.tim = setInterval(() => { S.left = Math.max(0, 1 - (Date.now() - t0) / T); const b = $('#tb'); if (b) b.style.width = S.left * 100 + '%'; if (S.left <= .2 && Math.round(S.left * T / 100) % 10 === 0) sfx.tick(); if (S.left <= 0){ clearInterval(S.tim); if (!S.done) finish(false, true); } }, 100); }
+}
+const keys = 'ABCDEFGH';
+function renderAnswer(q){
+  const A = $('#ans');
+  if (['mcq','true_false','odd_one_out','multi_select','zoom_reveal','rebus'].includes(q.type)){
+    if (q.type === 'zoom_reveal') startZoom();
+    S.opts = q.type === 'true_false' ? ['True','False'] : shuffle(q.options || []);
+    A.innerHTML = `<div class="opts">${S.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${keys[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>${q.type === 'multi_select' ? '<p></p><button class="go check" id="chk" disabled>Check</button>' : ''}`;
+    A.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (S.done) return; const o = S.opts[b.dataset.i];
+      if (q.type === 'multi_select'){ b.classList.toggle('sel'); S.sel = [...A.querySelectorAll('.opt.sel')].map(x => S.opts[x.dataset.i]); $('#chk').disabled = !S.sel.length; return; }
+      S.sel = [o]; b.classList.add('sel'); finish(norm(o) === norm(q.answer));
+    });
+    if ($('#chk')) $('#chk').onclick = () => { const want = (q.answer || []).map(norm).sort().join('|'); finish(S.sel.map(norm).sort().join('|') === want); };
+  } else if (q.type === 'fill_blank'){
+    S.opts = [];
+    A.innerHTML = `<form class="fill" id="ff"><input id="fi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Your answer"><button class="go">Check</button></form>`;
+    $('#fi').focus({preventScroll:true});
+    $('#ff').onsubmit = e => { e.preventDefault(); if (S.done) return; const v = $('#fi').value; if (!v.trim()) return; S.sel = [v]; const ok = [q.answer, ...(q.accept || [])].some(a => norm(a) === norm(v)); finish(ok); };
+  } else if (q.type === 'ordering'){
+    let o = shuffle(q.options && q.options.length ? q.options : q.answer); if (o.join() === (q.answer || []).join() && o.length > 1) o = o.slice(1).concat(o[0]); S.opts = o; S.cur = o.slice();
+    const draw = () => { $('#ol').innerHTML = S.cur.map((x, i) => `<div class="orow"><span>${esc(x)}</span><button data-u="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button data-d="${i}" aria-label="Move down" ${i < S.cur.length - 1 ? '' : 'disabled'}>↓</button></div>`).join(''); };
+    A.innerHTML = `<div class="ord" id="ol"></div><p></p><button class="go check" id="chk">Check order</button>`; draw();
+    $('#ol').onclick = e => { if (S.done) return; const b = e.target.closest('button'); if (!b) return; const i = +(b.dataset.u ?? b.dataset.d), j = b.dataset.u != null ? i - 1 : i + 1; [S.cur[i], S.cur[j]] = [S.cur[j], S.cur[i]]; draw(); sfx.tick(); };
+    $('#chk').onclick = () => { S.sel = S.cur.slice(); finish(S.cur.map(norm).join('|') === (q.answer || []).map(norm).join('|')); };
+  } else if (q.type === 'matching'){
+    const pairs = q.pairs || q.answer || []; S.opts = []; S.lefts = pairs.map(p => p.left); S.rights = shuffle(pairs.map(p => p.right)); S.links = {}; S.pickL = null;
+    const cols = ['var(--acc)','var(--sup)','var(--gold)','var(--ok)','#c58cff','#ff9f43','#ffffff','#ff5470'];
+    const draw = () => {
+      const used = Object.values(S.links);
+      $('#mt').innerHTML = `<div class="col">${S.lefts.map((l, i) => `<button class="mb ${S.pickL === i ? 'sel' : ''}" data-l="${i}" style="${S.links[i] != null ? 'border-color:' + cols[i % 8] : ''}">${esc(l)}</button>`).join('')}</div><div class="col">${S.rights.map((r, j) => { const li = Object.keys(S.links).find(k => S.links[k] === j); return `<button class="mb" data-r="${j}" style="${li != null ? 'border-color:' + cols[li % 8] : ''}">${esc(r)}</button>`; }).join('')}</div>`;
+      $('#chk').disabled = used.length < S.lefts.length;
+    };
+    A.innerHTML = `<p style="margin:0 0 8px;color:var(--soft)">Tap an item on the left, then its match on the right.</p><div class="match" id="mt"></div><p></p><button class="go check" id="chk" disabled>Check matches</button>`; draw();
+    $('#mt').onclick = e => { if (S.done) return; const b = e.target.closest('button'); if (!b) return; if (b.dataset.l != null){ const i = +b.dataset.l; S.pickL = S.pickL === i ? null : i; if (S.links[i] != null && S.pickL === i) delete S.links[i]; } else if (S.pickL != null){ const j = +b.dataset.r; for (const k in S.links) if (S.links[k] === j) delete S.links[k]; S.links[S.pickL] = j; S.pickL = null; sfx.tick(); } draw(); };
+    $('#chk').onclick = () => { S.sel = S.lefts.map((l, i) => l + ' → ' + S.rights[S.links[i]]); finish(S.lefts.every((l, i) => norm(S.rights[S.links[i]]) === norm(pairs[i].right))); };
+  } else if (q.type === 'clue_ladder'){
+    S.opts = []; S.clue = 0; const cl = q.clues || []; const pts = [300, 200, 100];
+    const draw = () => { $('#cl').innerHTML = cl.map((c, i) => i <= S.clue ? `<div class="clue"><b>Clue ${i + 1}</b><span>${esc(c)}</span></div>` : `<div class="clue off"><b>Clue ${i + 1}</b><span>locked</span></div>`).join(''); S.base = pts[S.clue] || 100; $('#cw').textContent = `Worth ${S.base} points now`; $('#more').hidden = S.clue >= cl.length - 1; };
+    A.innerHTML = `<div class="clues" id="cl"></div><p id="cw" style="margin:0 0 8px;color:var(--gold);font-weight:800"></p><form class="fill" id="ff"><input id="fi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Your guess" aria-label="Your guess"><button class="go">Guess</button></form><p></p><button class="ghost" id="more">Show next clue</button>`;
+    draw();
+    const next = () => { S.clue++; draw(); sfx.tick(); };
+    $('#more').onclick = () => { if (!S.done) next(); };
+    $('#ff').onsubmit = e => { e.preventDefault(); if (S.done) return; const v = $('#fi').value; if (!v.trim()) return; S.sel = [v];
+      if ([q.answer, ...(q.accept || [])].some(a => norm(a) === norm(v))) return finish(true);
+      if (S.clue < cl.length - 1){ sfx.bad(); mood('sad', 'Nope! Next clue…'); $('#fi').value = ''; next(); } else finish(false); };
+  } else if (q.type === 'higher_lower'){
+    const it = q.items || []; S.opts = []; S.step = 0; S.got = 0;
+    const row = (x, show, cls) => `<div class="hlc ${cls || ''}"><span>${esc(x.label)}</span><span class="v">${show ? esc(fmt(x.value) + (x.unit ? ' ' + x.unit : '')) : '?'}</span></div>`;
+    const draw = () => { const a = it[S.step], b = it[S.step + 1]; $('#hl').innerHTML = row(a, true) + row(b, false) + `<div class="hlb"><button class="go" data-g="higher">Higher ↑</button><button class="go" data-g="lower" style="background:var(--sup)">Lower ↓</button></div><p style="margin:0;color:var(--soft)">Round ${S.step + 1} of ${it.length - 1}: is the second one higher or lower?</p>`; };
+    A.innerHTML = `<div class="hl" id="hl"></div>`; draw();
+    $('#hl').onclick = e => { const b = e.target.closest('[data-g]'); if (!b || S.done || S.wait) return; const a = it[S.step], n = it[S.step + 1]; const right = (n.value > a.value) === (b.dataset.g === 'higher');
+      S.sel.push(b.dataset.g); const rows = $('#hl').querySelectorAll('.hlc'); rows[1].outerHTML = row(n, true, right ? 'ok' : 'bad');
+      if (!right){ S.partial = S.got * 50; return finish(false); }
+      S.got++; sfx.tick();
+      if (S.step + 2 >= it.length){ S.base = 50 * S.got + 50; return finish(true); }
+      S.wait = true; setTimeout(() => { S.wait = false; S.step++; if (!S.done) draw(); }, 900); };
+  } else if (q.type === 'spot_mistake'){
+    S.opts = []; const words = String(q.passage || '').split(/(\s+)/);
+    A.innerHTML = `<p style="margin:0 0 8px;color:var(--soft)">One word or number in this is wrong. Tap it.</p><div class="psg" id="ps">${words.map((w, i) => /\S/.test(w) ? `<button class="tok" data-w="${i}">${esc(w)}</button>` : ' ').join('')}</div>`;
+    const bad = norm(q.answer).split(' ').filter(Boolean);
+    $('#ps').onclick = e => { const b = e.target.closest('.tok'); if (!b || S.done) return; const w = norm(words[b.dataset.w]); S.sel = [words[b.dataset.w]];
+      const ok = !!w && bad.includes(w); b.classList.add(ok ? 'ok' : 'bad');
+      $('#ps').querySelectorAll('.tok').forEach(t => { if (bad.includes(norm(words[t.dataset.w]))) t.classList.add('ok'); t.disabled = true; });
+      finish(ok); };
+  }
+}
+const fmt = v => typeof v === 'number' ? v.toLocaleString() : String(v);
+function startZoom(){
+  const im = $('#qi'); if (!im) return; const Z = 15000, t0 = Date.now();
+  im.style.setProperty('--zx', 25 + Math.random() * 50 + '%'); im.style.setProperty('--zy', 25 + Math.random() * 50 + '%');
+  const step = () => { const f = Math.min(1, (Date.now() - t0) / Z); const sc = 5 - 4 * f; im.style.transform = `scale(${sc})`; const zb = $('#zb'); if (zb) zb.textContent = f >= 1 ? 'full view' : 'x' + sc.toFixed(1); S.bonus = Math.round(150 * (1 - f)); if (f >= 1) clearInterval(S.zt); };
+  step(); S.zt = setInterval(step, 60);
+}
+function rightText(q){
+  if (q.type === 'spot_mistake') return `"${q.answer}" should be "${q.correction || '?'}"`;
+  if (q.type === 'higher_lower') return (q.items || []).map(x => x.label + ' ' + fmt(x.value) + (x.unit ? ' ' + x.unit : '')).join(', ');
+  if (q.type === 'multi_select' || q.type === 'ordering') return (q.answer || []).join(q.type === 'ordering' ? ' → ' : ', ');
+  if (q.type === 'matching') return (q.pairs || q.answer || []).map(p => p.left + ' → ' + p.right).join('; ');
+  return String(q.answer);
+}
+function finish(ok, timeout){
+  if (S.done) return; S.done = true; clearInterval(S.tim); clearInterval(S.zt); if (S.q.type === 'zoom_reveal' && $('#qi')){ $('#qi').style.transform = 'scale(1)'; $('#zb').textContent = 'full view'; }
+  if (S.q.type === 'clue_ladder') app.querySelectorAll('#more,#ff button,#fi').forEach(x => x.disabled = true);
+  const q = S.q; let gain = 0;
+  app.querySelectorAll('.opt').forEach(b => { const o = S.opts[b.dataset.i]; const right = q.type === 'multi_select' ? (q.answer || []).map(norm).includes(norm(o)) : norm(o) === norm(q.answer); if (right) b.classList.add('ok'); else if (b.classList.contains('sel')) b.classList.add('bad'); b.disabled = true; });
+  app.querySelectorAll('.orow').forEach(r => r.style.borderColor = ok ? 'var(--ok)' : 'var(--bad)');
+  if (ok){
+    S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak);
+    const mult = S.streak >= 5 ? 3 : S.streak >= 3 ? 2 : 1; gain = Math.round(((S.base || 100) + (S.bonus || 0) + (Q.timer?.on ? 50 * (S.left || 0) : 0)) * mult); S.score += gain;
+    sfx.ok();
+    if ([3,5,8,10,15,20].includes(S.streak)){ setTimeout(() => { sfx.streak(); toast(S.streak + ' in a row! x' + mult); confetti(60); }, 250); mood('wow', 'On fire!'); } else mood('happy', pick(CHEERS));
+  } else { S.streak = 0; sfx.bad(); if (S.partial){ gain = S.partial; S.score += gain; } mood('sad', timeout ? 'Time’s up!' : pick(OOPS)); }
+  S.log.push({ qi: S.order[S.i], ok, gain, given: S.sel.join(', ') }); S.wait = false;
+  $('#pts').textContent = S.score; $('#stk').textContent = 'Streak ' + S.streak;
+  const last = S.i === S.order.length - 1;
+  $('#fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'bad'}"><div class="t"><h3></h3><p class="ra"></p><p class="ex"></p></div><button class="go" id="nx">${last ? 'See my score' : 'Next'}</button></div>`;
+  $('#fb h3').textContent = ok ? `Correct! +${gain}` : (timeout ? 'Out of time' : gain ? `So close! +${gain} for your streak` : 'Not this time');
+  $('#fb .ra').textContent = ok ? '' : 'Answer: ' + rightText(q);
+  $('#fb .ex').textContent = q.explanation || '';
+  $('#nx').onclick = () => { S.i++; last ? end() : ask(); };
+  $('#nx').focus({preventScroll:true});
+  $('#fb').scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'nearest'});
+  if (prefs.voice && q.explanation) speak((ok ? 'Correct. ' : 'The answer is ' + rightText(q) + '. ') + q.explanation);
+}
+function end(){
+  const right = S.log.filter(l => l.ok).length, pct = Math.round(right / S.log.length * 100), rank = rankOf(pct);
+  const best = store.get(bestKey); let newBest = false, rankUp = false;
+  if (!S.retry){
+    newBest = !best || S.score > best.score; rankUp = !!best && rankIdx(rank) > rankIdx(best.rank);
+    if (newBest || rankUp) store.set(bestKey, { score: Math.max(S.score, best?.score || 0), rank: rankIdx(rank) > rankIdx(best?.rank || 'Rookie') || !best ? rank : best.rank, pct });
+  }
+  S.final = { right, pct, rank };
+  const missed = S.log.filter(l => !l.ok);
+  app.innerHTML = `<div class="bar"><span class="pill">${S.retry ? 'Retry round' : 'Finished'}</span><span class="sp"></span>${toggles()}</div>
+  <section class="end"><div><p style="margin:0;color:var(--soft)">${right} of ${S.log.length} right · best streak ${S.bestStreak}</p><div class="big score">${S.score}</div><div class="big rank">${rank}</div>
+  <div class="stats">${newBest ? '<span class="pill"><b>New best score!</b></span>' : best ? `<span class="pill">Best: <b>${best.score}</b></span>` : ''}${rankUp ? '<span class="pill"><b>Rank up!</b></span>' : ''}</div>
+  <div class="btns">${missed.length ? `<button class="go" id="retry">Retry the ${missed.length} I missed</button>` : ''}<button class="ghost" id="again">Play again</button><button class="ghost" id="cert">Certificate</button></div></div>
+  <div><div class="bubble" style="text-align:center">${pct >= 80 ? 'Legendary work!' : pct >= 50 ? 'Great effort!' : 'Practice makes pro!'}</div>${mascot()}</div></section>
+  ${missed.length ? `<h2 style="font-size:28px;margin-top:10px">Review what you missed</h2><div class="rv">${missed.map(l => { const q = Q.questions[l.qi]; return `<div class="qcard">${q.image && /^data:image\//.test(q.image.src || '') ? `<img class="qimg" style="max-height:140px" src="${esc(q.image.src)}" alt="${esc(q.image.alt || '')}">` : ''}<h3>${esc(q.stem)}</h3><p style="margin:2px 0">You said: <span class="y">${esc(l.given || 'no answer')}</span></p><p style="margin:2px 0">Answer: <span class="a">${esc(rightText(q))}</span></p><p style="margin:6px 0 0;color:var(--soft)">${esc(q.explanation || '')}</p></div>`; }).join('')}</div>` : '<p class="pill" style="align-self:start">Perfect round. Nothing to review!</p>'}
+  <div id="cw"></div>`;
+  mood(pct >= 60 ? 'wow' : 'happy');
+  musicOff(); sfx.fanfare(); confetti(pct >= 80 ? 220 : 120);
+  if (newBest && best) setTimeout(() => { toast('New best score!'); confetti(100); }, 900);
+  if (rankUp) setTimeout(() => toast('Rank up: ' + rank + '!'), newBest ? 2300 : 900);
+  if ($('#retry')) $('#retry').onclick = () => start(missed.map(l => l.qi));
+  $('#again').onclick = () => start(Q.questions.map((_, i) => i));
+  $('#cert').onclick = certForm;
+}
+function certForm(){
+  const w = $('#cw'); w.className = 'cert qcard';
+  w.innerHTML = `<h2 style="font-size:26px">Your certificate</h2><form class="fill" id="cf"><input id="cn" placeholder="Your name" aria-label="Your name" maxlength="40"><button class="go">Make it</button></form><div id="co"></div>`;
+  $('#cn').value = store.get('qf-name') || ''; $('#cn').focus();
+  $('#cf').onsubmit = e => { e.preventDefault(); const n = $('#cn').value.trim() || 'Quiz Champion'; store.set('qf-name', n); drawCert(n); };
+  w.scrollIntoView({behavior: reduce ? 'auto' : 'smooth'});
+}
+function drawCert(name){
+  const c = document.createElement('canvas'); c.width = 1400; c.height = 990; const g = c.getContext('2d'); const cs = getComputedStyle(document.body); const v = k => cs.getPropertyValue(k).trim();
+  g.fillStyle = v('--bg'); g.fillRect(0,0,1400,990); g.fillStyle = v('--card'); g.fillRect(50,50,1300,890); g.strokeStyle = v('--gold'); g.lineWidth = 10; g.strokeRect(80,80,1240,830);
+  g.textAlign = 'center'; const F = (s,w) => `${w||600} ${s}px Fredoka, Nunito, sans-serif`;
+  g.fillStyle = v('--sup'); g.font = F(40); g.fillText('Certificate of Achievement', 700, 200);
+  g.fillStyle = v('--soft'); g.font = F(30,500); g.fillText('This certifies that', 700, 290);
+  g.fillStyle = v('--ink'); g.font = F(92,700); g.fillText(name, 700, 410, 1150);
+  g.fillStyle = v('--soft'); g.font = F(30,500); g.fillText('completed the quiz', 700, 490);
+  g.fillStyle = v('--ink'); g.font = F(48,600); g.fillText(Q.title || 'Quiz', 700, 560, 1150);
+  g.fillStyle = v('--acc'); g.font = F(78,700); g.fillText(S.final.rank, 700, 690);
+  g.fillStyle = v('--gold'); g.font = F(36,600); g.fillText(`${S.score} points · ${S.final.right} of ${S.log.length} correct`, 700, 760);
+  g.fillStyle = v('--soft'); g.font = F(24,500); g.fillText(new Date().toLocaleDateString(undefined, {day:'numeric', month:'long', year:'numeric'}), 700, 850);
+  const url = c.toDataURL('image/png');
+  $('#co').innerHTML = `<img alt="Certificate"><div class="btns" style="margin-top:12px"><a class="go" id="dl" style="text-decoration:none;display:inline-flex;align-items:center" download="certificate.png">Save picture</a><button class="ghost" id="pr">Print</button></div>`;
+  $('#co img').src = url; $('#dl').href = url;
+  $('#pr').onclick = () => { try { window.print(); } catch(e){} };
+}
+home();
+}
+</script>
+</body>
+</html>
